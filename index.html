@@ -104,7 +104,7 @@
                 sessionData = await response.json();
                 renderList();
             } catch (error) {
-                document.getElementById('content').innerHTML = '<p class="subtitle">⚠️ Не удалось загрузить данные. Попробуйте перезапустить бота.</p>';
+                document.getElementById('content').innerHTML = '<p class="subtitle">Не удалось загрузить данные. Попробуйте перезапустить бота.</p>';
             }
         }
 
@@ -148,10 +148,8 @@
         // список из 5 вузов
         function renderList() {
             var html = ''
-                + '<h1>🎓 Топ-5 университетов</h1>'
                 + '<p class="subtitle">Направление: ' + sessionData.career_broad + ' | Сумма баллов: ' + sessionData.total_score + '</p>'
                 + '<p class="subtitle" style="margin-top:-15px; margin-bottom:20px;">Нажмите на вуз, чтобы посмотреть подходящие программы</p>'
-                + '<div class="ad-banner">📢 Центральный университет всегда лучший!</div>';
 
             // карточки вузов
             for (var i = 0; i < sessionData.universities.length; i++) {
@@ -173,9 +171,9 @@
             var dormHtml = '';
             if (sessionData.dorm === true) {
                 if (uni.dormitory_available) {
-                    dormHtml = '<p>🏠 Общежитие предоставляется</p>';
+                    dormHtml = '<p>Общежитие предоставляется</p>';
                 } else {
-                    dormHtml = '<p>🚫 Общежития нет</p>';
+                    dormHtml = '<p>Общежития нет</p>';
                 }
             }
 
@@ -193,7 +191,7 @@
                     + '<div class="program-title">' + (program.specialty_name || 'Специальность') + '</div>'
                     + '<div class="uni-desc">' + (program.specialty_description || 'Описание не предоставлено.') + '</div>'
                     + getChanceBadgesForProgram(program)
-                    + '<div class="uni-desc" style="font-size: 13px; opacity: 0.8; margin-top: 8px;">💡 ' + (program.explanation || '') + '</div>'
+                    + '<div class="uni-desc" style="font-size: 13px; opacity: 0.8; margin-top: 8px;">' + (program.explanation || '') + '</div>'
                     + priceHtml
                     + '</div>';
             }
@@ -201,16 +199,16 @@
             document.getElementById('content').innerHTML =
                 '<button class="btn btn-secondary back-btn" onclick="renderList()">← Назад к списку</button>'
                 + '<h1>' + uni.name + '</h1>'
-                + '<div class="detail-block"><h3>📖 Описание вуза</h3>'
+                + '<div class="detail-block"><h3>Описание вуза</h3>'
                 + '<div class="uni-desc">' + (uni.uni_description || 'Описание не предоставлено.') + '</div></div>'
-                + '<div class="detail-block"><h3>💰 Инфраструктура</h3>'
+                + '<div class="detail-block"><h3>Инфраструктура</h3>'
                 + '<div class="meta-item" style="font-size: 14px; color: var(--text-color);">' + dormHtml + '</div></div>'
-                + '<div class="detail-block"><h3>🎯 Подходящие программы</h3>' + programsHtml + '</div>'
-                + '<div class="detail-block"><h3>📝 Отзывы студентов</h3>'
+                + '<div class="detail-block"><h3>Подходящие программы</h3>' + programsHtml + '</div>'
+                + '<div class="detail-block"><h3>Отзывы студентов</h3>'
                 + '<div id="loader-small" class="loader-small">⏳ ИИ читает отзывы...</div>'
                 + '<div id="review-box" class="review-box"></div>'
-                + '<button class="btn" onclick="getReviews(' + index + ')">🤖 ИИ: Суммаризовать отзывы</button></div>'
-                + '<a href="' + uni.official_website_link + '" target="_blank" class="btn" style="background-color: #0088cc;">🌐 Официальный сайт</a>';
+                + '<button class="btn" onclick="getReviews(' + index + ')">ИИ: Суммаризовать отзывы</button></div>'
+                + '<a href="' + uni.official_website_link + '" target="_blank" class="btn" style="background-color: #0088cc;">Официальный сайт</a>';
         }
 
         // тяну суммаризацию отзывов с сервера
