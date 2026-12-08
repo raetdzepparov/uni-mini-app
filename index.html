@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Подбор университетов</title>
+    <!-- телеграмовский скрипт чтобы веб-апп работал -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        /* цвета беру как в телеграмме, плюс темная тема через prefers-color-scheme */
         :root {
             --bg-color: #ffffff;
             --text-color: #000000;
@@ -76,159 +78,159 @@
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
+        var tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
 
-        const params = new URLSearchParams(window.location.search);
-        const sessionId = params.get('session_id');
-        const SERVER_URL = "https://darkroom-disparate-passover.ngrok-free.dev"; // Твой ngrok URL
+        // session_id прилетает в ссылке от бота
+        var params = new URLSearchParams(window.location.search);
+        var sessionId = params.get('session_id');
 
-        let sessionData = null;
+        var SERVER_URL = "https://darkroom-disparate-passover.ngrok-free.dev"; // Твой ngrok URL
 
+        var sessionData = null;
+
+        // загружаю данные подбора с сервера
         async function loadData() {
             if (!sessionId) {
                 document.getElementById('content').innerHTML = '<p class="subtitle">Ошибка: ID сессии не найден.</p>';
                 return;
             }
             try {
-                const response = await fetch(`${SERVER_URL}/api/get-session/${sessionId}`, {
+                var response = await fetch(SERVER_URL + '/api/get-session/' + sessionId, {
                     headers: { "ngrok-skip-browser-warning": "true" }
                 });
                 if (!response.ok) throw new Error('Session not found');
                 sessionData = await response.json();
                 renderList();
             } catch (error) {
-                document.getElementById('content').innerHTML = `<p class="subtitle">⚠️ Не удалось загрузить данные. Попробуйте перезапустить бота.</p>`;
+                document.getElementById('content').innerHTML = '<p class="subtitle">⚠️ Не удалось загрузить данные. Попробуйте перезапустить бота.</p>';
             }
         }
 
+        // цвет бейджа по слову в шансе (высокий/средний/низкий)
         function getChanceClass(chance) {
-            const c = (chance || '').toLowerCase();
-            if (c.includes('высок')) return 'chance-high';
-            if (c.includes('сред')) return 'chance-medium';
+            var c = (chance || '').toLowerCase();
+            if (c.indexOf('высок') >= 0) return 'chance-high';
+            if (c.indexOf('сред') >= 0) return 'chance-medium';
             return 'chance-low';
         }
 
+        // форматирую цену, разряды разделяю пробелами (359000 -> 359 000)
         function formatPrice(price) {
-            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + ' ₽/год';
+            var s = price.toString();
+            var out = '';
+            var n = 0;
+            for (var i = s.length - 1; i >= 0; i--) {
+                out = s[i] + out;
+                n++;
+                if (n % 3 == 0 && i > 0) out = ' ' + out;
+            }
+            return out + ' ₽/год';
         }
 
-        // Генерация HTML для шансов поступления по конкретной программе
+        // бейджи шансов для программы. если юзер выбрал только бюджет,
+        // платный не показываю (и наоборот)
         function getChanceBadgesForProgram(program) {
-            const budgetText = `Шанс на поступление (бюджет): ${program.chance_budget || 'Неизвестно'}`;
-            const paidText = `Шанс на поступление (платное): ${program.chance_paid || 'Неизвестно'}`;
+            var budgetText = 'Шанс на поступление (бюджет): ' + (program.chance_budget || 'Неизвестно');
+            var paidText = 'Шанс на поступление (платное): ' + (program.chance_paid || 'Неизвестно');
 
             if (sessionData.tuition === 'Только бюджет') {
-                return `<div class="chance-badge ${getChanceClass(program.chance_budget)}"><span>${budgetText}</span></div>`;
+                return '<div class="chance-badge ' + getChanceClass(program.chance_budget) + '"><span>' + budgetText + '</span></div>';
             } else if (sessionData.tuition === 'Платное') {
-                return `<div class="chance-badge ${getChanceClass(program.chance_paid)}"><span>${paidText}</span></div>`;
+                return '<div class="chance-badge ' + getChanceClass(program.chance_paid) + '"><span>' + paidText + '</span></div>';
             } else {
-                return `
-                    <div class="chance-badge ${getChanceClass(program.chance_budget)}"><span>${budgetText}</span></div>
-                    <div class="chance-badge ${getChanceClass(program.chance_paid)}"><span>${paidText}</span></div>
-                `;
+                return '<div class="chance-badge ' + getChanceClass(program.chance_budget) + '"><span>' + budgetText + '</span></div>'
+                     + '<div class="chance-badge ' + getChanceClass(program.chance_paid) + '"><span>' + paidText + '</span></div>';
             }
         }
 
+        // список из 5 вузов
         function renderList() {
-            const container = document.getElementById('content');
-            let html = `
-                <h1>🎓 Топ-5 университетов</h1>
-                <p class="subtitle">Направление: ${sessionData.career_broad} | Сумма баллов: ${sessionData.total_score}</p>
-                <p class="subtitle" style="margin-top:-15px; margin-bottom:20px;">Нажмите на вуз, чтобы посмотреть подходящие программы</p>
+            var html = ''
+                + '<h1>🎓 Топ-5 университетов</h1>'
+                + '<p class="subtitle">Направление: ' + sessionData.career_broad + ' | Сумма баллов: ' + sessionData.total_score + '</p>'
+                + '<p class="subtitle" style="margin-top:-15px; margin-bottom:20px;">Нажмите на вуз, чтобы посмотреть подходящие программы</p>'
+                + '<div class="ad-banner">📢 Центральный университет всегда лучший!</div>';
 
-                <div class="ad-banner">
-                    📢 Центральный университет всегда лучший!
-                </div>
-            `;
-
-            sessionData.universities.forEach((uni, index) => {
-                html += `
-                    <div class="card" onclick="showDetail(${index})">
-                        <div class="card-header">
-                            <div class="uni-name">${uni.name}</div>
-                        </div>
-                        <div class="uni-desc">${uni.uni_description || 'Описание не предоставлено.'}</div>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        }
-
-        function showDetail(index) {
-            const uni = sessionData.universities[index];
-            const container = document.getElementById('content');
-
-            // Логика общежития: если пользователь не просил общежитие - не упоминаем его
-            let dormHtml = '';
-            if (sessionData.dorm === true) {
-                dormHtml = `<p>${uni.dormitory_available ? '🏠 Общежитие предоставляется' : '🚫 Общежития нет'}</p>`;
+            // карточки вузов
+            for (var i = 0; i < sessionData.universities.length; i++) {
+                var uni = sessionData.universities[i];
+                html += '<div class="card" onclick="showDetail(' + i + ')">'
+                     + '<div class="card-header"><div class="uni-name">' + uni.name + '</div></div>'
+                     + '<div class="uni-desc">' + (uni.uni_description || 'Описание не предоставлено.') + '</div>'
+                     + '</div>';
             }
 
-            let programsHtml = '';
-            uni.programs.forEach((program, progIndex) => {
-                const priceHtml = sessionData.tuition === 'Только бюджет'
-                    ? ''
-                    : `<div class="meta-item" style="text-align: right; margin-top: 8px;">💳 ${formatPrice(program.paid_tuition_price)}</div>`;
-
-                programsHtml += `
-                    <div class="program-card">
-                        <div class="program-title">${program.specialty_name || 'Специальность'}</div>
-                        <div class="uni-desc">${program.specialty_description || 'Описание не предоставлено.'}</div>
-                        ${getChanceBadgesForProgram(program)}
-                        <div class="uni-desc" style="font-size: 13px; opacity: 0.8; margin-top: 8px;">💡 ${program.explanation || ''}</div>
-                        ${priceHtml}
-                    </div>
-                `;
-            });
-
-            container.innerHTML = `
-                <button class="btn btn-secondary back-btn" onclick="renderList()">← Назад к списку</button>
-                <h1>${uni.name}</h1>
-
-                <div class="detail-block">
-                    <h3>📖 Описание вуза</h3>
-                    <div class="uni-desc">${uni.uni_description || 'Описание не предоставлено.'}</div>
-                </div>
-
-                <div class="detail-block">
-                    <h3>💰 Инфраструктура</h3>
-                    <div class="meta-item" style="font-size: 14px; color: var(--text-color);">
-                        ${dormHtml}
-                    </div>
-                </div>
-
-                <div class="detail-block">
-                    <h3>🎯 Подходящие программы (3)</h3>
-                    ${programsHtml}
-                </div>
-
-                <div class="detail-block">
-                    <h3>📝 Отзывы студентов</h3>
-                    <div id="loader-small" class="loader-small">⏳ ИИ читает отзывы...</div>
-                    <div id="review-box" class="review-box"></div>
-                    <button class="btn" onclick="getReviews(${index})">🤖 ИИ: Суммаризовать отзывы</button>
-                </div>
-
-                <a href="${uni.official_website_link}" target="_blank" class="btn" style="background-color: #0088cc;">🌐 Официальный сайт</a>
-            `;
+            document.getElementById('content').innerHTML = html;
         }
 
+        // детальная страница вуза
+        function showDetail(index) {
+            var uni = sessionData.universities[index];
+
+            // про общежитие пишу только если юзер его просил
+            var dormHtml = '';
+            if (sessionData.dorm === true) {
+                if (uni.dormitory_available) {
+                    dormHtml = '<p>🏠 Общежитие предоставляется</p>';
+                } else {
+                    dormHtml = '<p>🚫 Общежития нет</p>';
+                }
+            }
+
+            // программы вуза
+            var programsHtml = '';
+            for (var j = 0; j < uni.programs.length; j++) {
+                var program = uni.programs[j];
+
+                var priceHtml = '';
+                if (sessionData.tuition !== 'Только бюджет') {
+                    priceHtml = '<div class="meta-item" style="text-align: right; margin-top: 8px;">💳 ' + formatPrice(program.paid_tuition_price) + '</div>';
+                }
+
+                programsHtml += '<div class="program-card">'
+                    + '<div class="program-title">' + (program.specialty_name || 'Специальность') + '</div>'
+                    + '<div class="uni-desc">' + (program.specialty_description || 'Описание не предоставлено.') + '</div>'
+                    + getChanceBadgesForProgram(program)
+                    + '<div class="uni-desc" style="font-size: 13px; opacity: 0.8; margin-top: 8px;">💡 ' + (program.explanation || '') + '</div>'
+                    + priceHtml
+                    + '</div>';
+            }
+
+            document.getElementById('content').innerHTML =
+                '<button class="btn btn-secondary back-btn" onclick="renderList()">← Назад к списку</button>'
+                + '<h1>' + uni.name + '</h1>'
+                + '<div class="detail-block"><h3>📖 Описание вуза</h3>'
+                + '<div class="uni-desc">' + (uni.uni_description || 'Описание не предоставлено.') + '</div></div>'
+                + '<div class="detail-block"><h3>💰 Инфраструктура</h3>'
+                + '<div class="meta-item" style="font-size: 14px; color: var(--text-color);">' + dormHtml + '</div></div>'
+                + '<div class="detail-block"><h3>🎯 Подходящие программы</h3>' + programsHtml + '</div>'
+                + '<div class="detail-block"><h3>📝 Отзывы студентов</h3>'
+                + '<div id="loader-small" class="loader-small">⏳ ИИ читает отзывы...</div>'
+                + '<div id="review-box" class="review-box"></div>'
+                + '<button class="btn" onclick="getReviews(' + index + ')">🤖 ИИ: Суммаризовать отзывы</button></div>'
+                + '<a href="' + uni.official_website_link + '" target="_blank" class="btn" style="background-color: #0088cc;">🌐 Официальный сайт</a>';
+        }
+
+        // тяну суммаризацию отзывов с сервера
         async function getReviews(index) {
-            const uni = sessionData.universities[index];
-            const loader = document.getElementById('loader-small');
-            const reviewBox = document.getElementById('review-box');
-            const btn = event.target;
+            var uni = sessionData.universities[index];
+            var loader = document.getElementById('loader-small');
+            var reviewBox = document.getElementById('review-box');
+            var btn = event.target; // кнопка на которую нажали
 
             loader.style.display = 'block';
             reviewBox.style.display = 'none';
             btn.style.display = 'none';
 
             try {
-                // Для отзывов берем название вуза и первую специальность для контекста
-                const specName = uni.programs && uni.programs.length > 0 ? uni.programs[0].specialty_name : 'Не указана';
-                const response = await fetch(`${SERVER_URL}/api/summarize-reviews`, {
+                // для отзывов беру название вуза и первую специальность для контекста
+                var specName = 'Не указана';
+                if (uni.programs && uni.programs.length > 0) {
+                    specName = uni.programs[0].specialty_name;
+                }
+                var response = await fetch(SERVER_URL + '/api/summarize-reviews', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -236,7 +238,7 @@
                     },
                     body: JSON.stringify({ university_name: uni.name, specialty_name: specName })
                 });
-                const data = await response.json();
+                var data = await response.json();
                 reviewBox.innerText = data.summary;
                 reviewBox.style.display = 'block';
             } catch (e) {
