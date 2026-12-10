@@ -74,7 +74,7 @@
 <body>
 
     <div id="content">
-        <div class="loader">⏳ ИИ подбирает для вас лучшие вузы...</div>
+        <div class="loader">ИИ подбирает для вас лучшие вузы...</div>
     </div>
 
     <script>
@@ -108,7 +108,7 @@
             }
         }
 
-        // цвет бейджа по слову в шансе (высокий/средний/низкий)
+        // цвет бейджа по слову в шансе (высок/средн/низк)
         function getChanceClass(chance) {
             var c = (chance || '').toLowerCase();
             if (c.indexOf('высок') >= 0) return 'chance-high';
@@ -205,9 +205,9 @@
                 + '<div class="meta-item" style="font-size: 14px; color: var(--text-color);">' + dormHtml + '</div></div>'
                 + '<div class="detail-block"><h3>Подходящие программы</h3>' + programsHtml + '</div>'
                 + '<div class="detail-block"><h3>Отзывы студентов</h3>'
-                + '<div id="loader-small" class="loader-small">⏳ ИИ читает отзывы...</div>'
+                + '<div id="loader-small" class="loader-small">отзывы...</div>'
                 + '<div id="review-box" class="review-box"></div>'
-                + '<button class="btn" onclick="getReviews(' + index + ')">ИИ: Суммаризовать отзывы</button></div>'
+                + '<button class="btn" onclick="getReviews(' + index + ')">Суммаризовать отзывы</button></div>'
                 + '<a href="' + uni.official_website_link + '" target="_blank" class="btn" style="background-color: #0088cc;">Официальный сайт</a>';
         }
 
